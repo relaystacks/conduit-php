@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace RelayStack\Conduit;
+namespace RelayStacks\Conduit;
 
 /**
  * Sends newline-delimited JSON frames over a Unix domain socket.

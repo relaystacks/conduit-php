@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace RelayStack\Conduit;
+namespace RelayStacks\Conduit;
 
 /**
  * Contract for delivering broadcast messages from PHP to the relay server.

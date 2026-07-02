@@ -1,21 +1,21 @@
-# relaystack/conduit-php
+# relaystacks/conduit-php
 
-Framework-agnostic PHP transport for the RelayStack Conduit broadcasting ecosystem.
+Framework-agnostic PHP transport for the RelayStacks Conduit broadcasting ecosystem.
 
-Serializes broadcast messages as newline-delimited JSON, optionally signs them with HMAC-SHA256, and writes them to a Unix domain socket. The receiving end is the [`@relaystack/conduit-echo`](https://github.com/relaystack/conduit-echo) Node.js relay server.
+Serializes broadcast messages as newline-delimited JSON, optionally signs them with HMAC-SHA256, and writes them to a Unix domain socket. The receiving end is the [`@relaystacks/conduit-echo`](https://github.com/relaystacks/conduit-echo) Node.js relay server.
 
 Zero framework dependencies — requires only PHP 8.1+.
 
 ## Installation
 
 ```bash
-composer require relaystack/conduit-php
+composer require relaystacks/conduit-php
 ```
 
 ## Quick Start
 
 ```php
-use RelayStack\Conduit\UnixSocketTransport;
+use RelayStacks\Conduit\UnixSocketTransport;
 
 $transport = new UnixSocketTransport(
     socketPath: '/home/user/laravel.sock',
@@ -94,7 +94,7 @@ Each frame is a single line of JSON terminated by `\n`.
 
 ## Use Without Laravel
 
-This package works with any PHP framework or plain PHP scripts. For Laravel integration (broadcast driver, channel authorization, service provider), see [`relaystack/laravel-conduit`](https://github.com/relaystack/laravel-conduit).
+This package works with any PHP framework or plain PHP scripts. For Laravel integration (broadcast driver, channel authorization, service provider), see [`relaystacks/laravel-conduit`](https://github.com/relaystacks/laravel-conduit).
 
 ## Requirements
 

@@ -1,12 +1,12 @@
 {
-    "name": "relaystack/conduit-php",
+    "name": "relaystacks/conduit-php",
     "description": "Framework-agnostic Unix socket broadcaster for PHP. The transport core of the Conduit ecosystem.",
     "type": "library",
     "license": "MIT",
     "authors": [
         {
-            "name": "RelayStack",
-            "email": "dev@relaystack.io"
+            "name": "RelayStacks",
+            "email": "mahadikhah1@gmail.com"
         }
     ],
     "require": {
@@ -14,7 +14,7 @@
     },
     "autoload": {
         "psr-4": {
-            "RelayStack\\Conduit\\": "src/"
+            "RelayStacks\\Conduit\\": "src/"
         }
     },
     "minimum-stability": "stable",

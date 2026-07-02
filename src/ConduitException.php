@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace RelayStack\Conduit;
+namespace RelayStacks\Conduit;
 
 /**
  * Domain exception for the Conduit transport layer.
