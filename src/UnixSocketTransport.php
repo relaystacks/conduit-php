@@ -14,6 +14,16 @@ namespace RelayStacks\Conduit;
 class UnixSocketTransport implements TransportInterface
 {
     /**
+     * Version marker for signed frames.
+     *
+     * v1 signed a body that the receiver had to re-encode to verify. v2 carries the signed body
+     * verbatim in an envelope, so verification is a byte comparison of the string that arrived.
+     *
+     * @var int
+     */
+    public const FRAME_VERSION = 2;
+
+    /**
      * @param  string       $socketPath  Absolute path to the Unix socket file
      * @param  int          $timeout     Connect and write timeout in seconds
      * @param  string|null  $secret      Shared HMAC-SHA256 secret (null = unsigned)
@@ -39,26 +49,37 @@ class UnixSocketTransport implements TransportInterface
     /**
      * Build a newline-delimited JSON frame, optionally HMAC-signed.
      *
-     * The HMAC is computed over the JSON of {channel, event, data} before the
-     * hmac field is appended, so the verifier must strip the hmac key and
-     * re-encode the remaining body to reproduce the signature.
+     * The signature covers the exact bytes that go on the wire. The body is serialized once, and
+     * that same string is both signed and carried through the frame as `body` — nothing on either
+     * side re-encodes it, so the two ends cannot disagree about escaping.
+     *
+     * That is the whole point: PHP's `json_encode` escapes `/` as `\/` and non-ASCII as `\uXXXX`
+     * unless told otherwise, and JavaScript's `JSON.stringify` does neither. A signature computed
+     * over one encoding and verified against the other never matches, and the failure is invisible
+     * — the frame is simply dropped by the receiver while the write that sent it reported success.
+     * Signing a re-derived encoding is the bug; signing the transmitted bytes cannot be.
      *
      * @param  array<string, mixed>  $data
      */
     private function buildFrame(string $channel, string $event, array $data): string
     {
-        $body = [
+        $flags = JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
+
+        $json = json_encode([
             'channel' => $channel,
             'event'   => $event,
             'data'    => $data,
-        ];
+        ], $flags);
 
-        if ($this->secret !== null) {
-            $json         = json_encode($body, JSON_THROW_ON_ERROR);
-            $body['hmac'] = hash_hmac('sha256', $json, $this->secret);
+        if ($this->secret === null) {
+            return $json . "\n";
         }
 
-        return json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) . "\n";
+        return json_encode([
+            'v'    => self::FRAME_VERSION,
+            'body' => $json,
+            'hmac' => hash_hmac('sha256', $json, $this->secret),
+        ], $flags) . "\n";
     }
 
     /**
